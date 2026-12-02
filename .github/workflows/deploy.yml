@@ -8,14 +8,24 @@ on:
 
   workflow_dispatch:
 
+permissions:
+  contents: read
+
+concurrency:
+  group: fastapi-production-deploy
+  cancel-in-progress: false
+
 jobs:
   deploy:
+    name: Deploy FastAPI
     runs-on: ubuntu-latest
 
     steps:
-      - name: Get latest code
+      # 1. Get latest code from GitHub
+      - name: Checkout repository
         uses: actions/checkout@v4
 
+      # 2. Configure SSH authentication
       - name: Configure SSH
         env:
           SSH_KEY: ${{ secrets.EC2_SSH_KEY }}
@@ -30,6 +40,7 @@ jobs:
           printf '%s\n' "$KNOWN_HOSTS" > ~/.ssh/known_hosts
           chmod 600 ~/.ssh/known_hosts
 
+      # 3. Transfer application code to EC2
       - name: Copy code to EC2
         env:
           HOST: ${{ secrets.EC2_HOST }}
@@ -37,6 +48,7 @@ jobs:
         run: |
           rsync -avz \
             --exclude='.git/' \
+            --exclude='.github/' \
             --exclude='.env' \
             --exclude='.venv/' \
             --exclude='venv/' \
@@ -44,15 +56,33 @@ jobs:
             --exclude='*.pyc' \
             --exclude='*.pem' \
             --exclude='.DS_Store' \
-            -e "ssh -i ~/.ssh/deploy_key -o StrictHostKeyChecking=yes" \
+            -e "ssh -i ~/.ssh/deploy_key -o IdentitiesOnly=yes -o StrictHostKeyChecking=yes" \
             ./ ${USER}@${HOST}:/home/ubuntu/AWS-FastAPI-deployment/
 
+      # 4. Update production environment variables
+      - name: Update production environment
+        env:
+          HOST: ${{ secrets.EC2_HOST }}
+          USER: ${{ secrets.EC2_USER }}
+          PRODUCTION_ENV: ${{ secrets.PRODUCTION_ENV }}
+        run: |
+          printf '%s' "$PRODUCTION_ENV" | ssh \
+            -i ~/.ssh/deploy_key \
+            -o IdentitiesOnly=yes \
+            -o StrictHostKeyChecking=yes \
+            ${USER}@${HOST} \
+            'umask 077 && cat > /home/ubuntu/AWS-FastAPI-deployment/.env && chmod 600 /home/ubuntu/AWS-FastAPI-deployment/.env'
+
+          echo "Production environment updated."
+
+      # 5. Install dependencies and restart FastAPI
       - name: Install dependencies and restart FastAPI
         env:
           HOST: ${{ secrets.EC2_HOST }}
           USER: ${{ secrets.EC2_USER }}
         run: |
           ssh -i ~/.ssh/deploy_key \
+            -o IdentitiesOnly=yes \
             -o StrictHostKeyChecking=yes \
             ${USER}@${HOST} << 'EOF'
 
