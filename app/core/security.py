@@ -1,5 +1,6 @@
 from datetime import datetime, timedelta, timezone
 import hashlib
+import hmac
 import uuid
 
 import jwt
@@ -29,6 +30,12 @@ def hash_token(token: str) -> str:
     return hashlib.sha256(
         token.encode()
     ).hexdigest()
+
+
+def hash_password_reset_otp(email: str, otp: str) -> str:
+    message = f"{email}:{otp}".encode()
+    secret = settings.JWT_SECRET_KEY.encode()
+    return hmac.new(secret, message, hashlib.sha256).hexdigest()
 
 
 def create_access_token(

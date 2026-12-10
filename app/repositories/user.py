@@ -26,3 +26,9 @@ class UserRepository:
                 "_id": result.inserted_id
             }
         )
+
+    async def update_password_hash(self, email: str, password_hash: str):
+        return await users_collection.update_one(
+            {"email": email},
+            {"$set": {"password_hash": password_hash}},
+        )

@@ -1,6 +1,6 @@
 from fastapi import APIRouter
 
-from app.schemas.auth import (SignupRequest, LoginRequest, TokenResponse, MessageResponse, RefreshTokenRequest)
+from app.schemas.auth import (SignupRequest, LoginRequest, TokenResponse, MessageResponse, RefreshTokenRequest, ForgotPasswordRequest, ResetPasswordRequest)
 from app.services.auth import AuthService
 
 
@@ -32,3 +32,15 @@ async def logout(
     data: RefreshTokenRequest,
 ):
     return await auth_service.logout(data.refresh_token)
+
+@router.post("/forgot-password", response_model=MessageResponse)
+async def forgot_password(
+    data: ForgotPasswordRequest
+):
+    print("data.email", data.email)
+    return await auth_service.forgot_password(data.email)
+
+
+@router.post("/reset-password", response_model=MessageResponse)
+async def reset_password(data: ResetPasswordRequest):
+    return await auth_service.reset_password(data)

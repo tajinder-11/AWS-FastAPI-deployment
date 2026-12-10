@@ -1,7 +1,7 @@
 from contextlib import asynccontextmanager
 from fastapi import FastAPI
 
-from app.db.database import client
+from app.db.database import client, create_indexes
 from app.api.routes.auth import router as auth_router
 from app.api.routes.users import router as users_router
 
@@ -18,6 +18,7 @@ async def lifespan(app: FastAPI):
 app = FastAPI(
     title="FastAPI Auth API",
     version="1.0.0",
+    lifespan=lifespan,
 )
 
 

@@ -11,6 +11,7 @@ database = client[
 
 users_collection = database["users"]
 refresh_tokens_collection = database["refresh_tokens"]
+password_reset_otps_collection = database["password_reset_otps"]
 
 async def create_indexes():
     await users_collection.create_index(
@@ -25,7 +26,9 @@ async def create_indexes():
         "token_hash",
         unique=True,
     )
-    await refresh_tokens_collection.create_index(
-        "expires_at",
-        expiresAfterSeconds=0,
+    await refresh_tokens_collection.create_index("expires_at")
+    await password_reset_otps_collection.create_index(
+        "email",
+        unique=True,
     )
+    await password_reset_otps_collection.create_index("expires_at")

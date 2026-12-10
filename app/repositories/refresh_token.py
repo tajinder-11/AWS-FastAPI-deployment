@@ -12,6 +12,10 @@ class RefreshTokenRepository:
         token_hash: str,
         expires_at: datetime,
     ):
+        await refresh_tokens_collection.delete_many(
+            {"expires_at": {"$lte": datetime.now(timezone.utc)}}
+        )
+
         document = {
             "user_id": user_id,
             "jti": jti,
