@@ -13,10 +13,7 @@ class Settings(BaseSettings):
     SMTP_PORT: int
     SMTP_USERNAME: str
     SMTP_PASSWORD: str
-    CORS_ALLOWED_ORIGINS: list[str] = [
-        "http://localhost:5173",
-        "http://localhost:3000",
-    ]
+    CORS_ALLOWED_ORIGINS: list[str]
 
     model_config = SettingsConfigDict(
         env_file=".env",
