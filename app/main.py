@@ -19,6 +19,7 @@ app = FastAPI(
     title="FastAPI Auth API",
     version="1.0.0",
     lifespan=lifespan,
+    cors={"allow_origins": ["http://localhost:5173", "http://localhost:3000"]},
 )
 
 
